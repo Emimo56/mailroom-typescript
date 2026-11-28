@@ -57,3 +57,29 @@ Give me a short table: Test | Pass or Fail | What you found.
 Then ask me two quick questions, one at a time, about why I wrote the expected
 numbers before the code.
 ```
+
+## Step 2 — Who is new, and when do we send?
+
+### Prompt used
+```
+Add dates. Checks first:
+- with the run date 2026-11-20, 7 subscribers joined in the last 30 days. Someone who joined on 2026-10-21 counts.
+- the next send is the first Monday of the next month: 2026-12-07 for the run date 2026-11-20, and 2027-01-04 for 2026-12-07.
+Add the commands subscribers --since-days 30 and next-send, both with an optional --run-date. Only the command line may read today's date.
+Add to AGENTS.md: never read today's date inside the logic. Pass the run date in.
+```
+
+### Check prompt
+```
+Test the dates in Mailroom. Don't change any files.
+1. Run npx tsc && node dist/checks.js.
+2. Work out the first Monday of the next month for the run dates 2026-11-20,
+   2026-12-07 and 2026-12-31 with JavaScript's Date, without Mailroom's code,
+   and compare.
+3. Count who joined from 2026-10-21 to 2026-11-20 with a command, and compare
+   with node dist/index.js subscribers --since-days 30 --run-date 2026-11-20.
+4. Find every place that reads today's date.
+Give me a short table: Test | Pass or Fail | What you found.
+Then ask me two quick questions, one at a time, about why the run date is
+passed in.
+```
