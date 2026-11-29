@@ -2,6 +2,27 @@ import { readFile } from "node:fs/promises";
 
 const SUBSCRIBERS_PATH = "data/subscribers.csv";
 
+export function parseJoinOnDate(dateStr: string): Date {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+  if (!match) {
+    throw new Error(`Invalid date format: "${dateStr}"`);
+  }
+  const [, yearStr, monthStr, dayStr] = match;
+  const year = Number(yearStr);
+  const month = Number(monthStr);
+  const day = Number(dayStr);
+
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    throw new Error(`Invalid date: "${dateStr}"`);
+  }
+  return date;
+}
+
 async function readSubscriberRows(): Promise<string[]> {
   const raw = await readFile(SUBSCRIBERS_PATH, "utf-8");
   const lines = raw.trim().split("\n");
@@ -29,17 +50,16 @@ export async function countRecentByGroup(
   sinceDays: string
 ): Promise<Record<string, number>> {
   const days = Number(sinceDays);
-  const cutoff = new Date(runDate);
+  const cutoff = parseJoinOnDate(runDate);
   cutoff.setUTCDate(cutoff.getUTCDate() - days);
-  const cutoffIso = cutoff.toISOString().slice(0, 10);
 
   const rows = text.trim().split("\n").slice(1);
   const counts: Record<string, number> = {};
   for (const row of rows) {
     const fields = row.split(",");
     const group = fields[3];
-    const joinedOn = fields[4];
-    if (joinedOn >= cutoffIso) {
+    const joinedOn = parseJoinOnDate(fields[4]);
+    if (joinedOn >= cutoff) {
       counts[group] = (counts[group] ?? 0) + 1;
     }
   }
@@ -52,15 +72,14 @@ export async function countRecentSubscribers(
   sinceDays: string
 ): Promise<number> {
   const days = Number(sinceDays);
-  const cutoff = new Date(runDate);
+  const cutoff = parseJoinOnDate(runDate);
   cutoff.setUTCDate(cutoff.getUTCDate() - days);
-  const cutoffIso = cutoff.toISOString().slice(0, 10);
 
   const rows = text.trim().split("\n").slice(1);
   let count = 0;
   for (const row of rows) {
-    const joinedOn = row.split(",")[4];
-    if (joinedOn >= cutoffIso) {
+    const joinedOn = parseJoinOnDate(row.split(",")[4]);
+    if (joinedOn >= cutoff) {
       count++;
     }
   }

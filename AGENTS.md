@@ -11,6 +11,9 @@ It reads the subscribers, checks an issue, and sends it to a practice mail serve
 - The Mailroom Lab (`Mailroom Lab.md`) is written for Python. Every step needs a
   TypeScript-equivalent prompt instead. Log that prompt, and its check/test
   prompt, in `typescript-prompts.md` under that step's heading.
+- The checks are tests, run with `npm test` (`node --test`), not a standalone
+  `checks.ts` script. One `test()` per behavior, named for the behavior it
+  checks, in a `*.test.ts` file next to the code it tests.
 - Never read today's date inside the logic. Pass the run date in — only the
   command line (`index.ts`) may read the real clock; every other function takes
   a run date as a parameter.
