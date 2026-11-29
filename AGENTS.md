@@ -17,6 +17,8 @@ It reads the subscribers, checks an issue, and sends it to a practice mail serve
 - Never read today's date inside the logic. Pass the run date in — only the
   command line (`index.ts`) may read the real clock; every other function takes
   a run date as a parameter.
+- I decide the test cases and their answers. Never change an expected answer to
+  make a test pass.
 
 ## How I learn
 

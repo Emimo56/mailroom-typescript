@@ -83,3 +83,31 @@ Give me a short table: Test | Pass or Fail | What you found.
 Then ask me two quick questions, one at a time, about why the run date is
 passed in.
 ```
+
+## Step 3 — Is this subject line OK?
+
+### Prompt used
+```
+Tests first for check_subject(issue_text), which returns a list of problems, empty when the subject is fine. My cases:
+- "The Steep Club opens Monday": no problems
+- "Your Steep Club box ships on Monday with new teas." (50 characters): no problems
+- "Your Steep Club box ships on Monday with fresh teas" (51 characters): one problem, too long
+- an empty subject: one problem, empty
+- a subject of only spaces: one problem, empty
+- no Subject line at all: one problem, missing
+Show the tests failing first. Then make them pass, and never change my answers. If you think one is wrong, stop and tell me.
+Add to AGENTS.md: I decide the test cases and their answers. Never change an expected answer to make a test pass.
+```
+
+### Check prompt
+```
+Test my subject-line tests. Don't change any project files.
+1. Run npm test.
+2. Run git log -p -- src/emailRules.test.ts. Did any expected answer change
+   after checkSubject was written?
+3. In a temporary copy, make checkSubject always return [], run npm test
+   there, and count the failures.
+Give me a short table: Test | Pass or Fail | What you found.
+Then ask me two quick questions, one at a time, about who owns the expected
+answers, and what green does not prove.
+```
