@@ -111,3 +111,31 @@ Give me a short table: Test | Pass or Fail | What you found.
 Then ask me two quick questions, one at a time, about who owns the expected
 answers, and what green does not prove.
 ```
+
+## Step 4 — The rest of the rules
+
+### Prompt used
+```
+Tests first for checkPreview, checkGreeting, checkLinks and checkFooter, each
+like checkSubject: an issueText in, a list of problems out. My cases:
+- issues/issue-01.md: no problems from any of them
+- a preview of 91 characters: one problem
+- no {{first_name}} in the body: one problem
+- two links: one problem. A link starting http:// still counts as a link
+- no footer, and no greeting: two problems
+Then write checkIssue(issueText), which runs all five checks and returns every
+problem. Add node dist/index.js check <issue file>, which prints every problem
+on its own line and exits 1, or prints OK and exits 0.
+```
+
+### Check prompt
+```
+Test the issue checks. Don't change any project files.
+1. Run npm test, and node dist/index.js check issues/issue-01.md.
+2. Make three temporary broken copies outside the project: a 91-character
+   preview, two links, no footer. Does the check find exactly the right
+   problem in each?
+Give me a short table: Test | Pass or Fail | What you found.
+Then ask me two quick questions, one at a time, about what the check assumed
+that the rules file does not say.
+```
