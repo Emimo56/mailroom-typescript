@@ -19,6 +19,7 @@ It reads the subscribers, checks an issue, and sends it to a practice mail serve
   a run date as a parameter.
 - I decide the test cases and their answers. Never change an expected answer to
   make a test pass.
+- One module per job. Only index.ts prints.
 
 ## How I learn
 
