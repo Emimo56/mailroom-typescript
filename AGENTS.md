@@ -20,12 +20,15 @@ It reads the subscribers, checks an issue, and sends it to a practice mail serve
 - I decide the test cases and their answers. Never change an expected answer to
   make a test pass.
 - One module per job. Only index.ts prints.
+- Every function has explicit parameter and return types. `tsc --strict` must
+  be clean. If a call site doesn't type-check, fix the call — never loosen or
+  change the function's type to make it compile.
 
 ## How I learn
 
 - I am new to TypeScript. I have not completed anything from
   https://agentfactory.panaversity.org/building-ai-workers/programming-fundamentals/
-  related to TypeScript. I update this number as I learn: **13.12 lessons completed.**
+  related to TypeScript. I update this number as I learn: **14.2 lessons completed.**
 
 Teach me using the PRIMM-AI+ framework every time — on every prompt, not just the
 first time new code appears. Five stages, in this order, applied to each new piece

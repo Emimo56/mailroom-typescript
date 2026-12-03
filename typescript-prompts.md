@@ -139,3 +139,94 @@ Give me a short table: Test | Pass or Fail | What you found.
 Then ask me two quick questions, one at a time, about what the check assumed
 that the rules file does not say.
 ```
+
+## Step 5 — How long is an emoji?
+
+### Prompt used
+```
+How long is the subject "👍🏽 Thanks for joining"? Give your answer, then prove
+it in Node with console.log(str.length), and tell me the two other ways our
+check could count it (Array.from(str).length, and a grapheme-aware count with
+Intl.Segmenter). Don't change checkSubject yet.
+```
+
+### Then (after deciding)
+```
+Count subject and preview length as what JavaScript's .length counts. Add a
+test in emailRules.test.ts with this emoji that proves it, and add the
+decision to AGENTS.md.
+```
+
+### Check prompt
+```
+Check the emoji decision. Don't change any files.
+1. Read AGENTS.md: what does a character mean in this project?
+2. Run npm test. Is there a test with an emoji that proves the code follows
+   that decision?
+Give me a short table: Test | Pass or Fail | What you found.
+Then ask me two quick questions, one at a time, about why the emoji question
+was mine to decide.
+```
+
+## Step 6 — One file per job (already true here)
+
+The project's src/ is already split one module per job (subscribers.ts,
+schedule.ts, emailRules.ts, types.ts, index.ts), unlike Python's mailroom.py
+which starts as one file. This step is a verification, not a code move.
+
+### Prompt used
+```
+Don't change any files. List every exported function in src/subscribers.ts,
+src/schedule.ts, and src/emailRules.ts, and say in one line what job each
+module has. Then search for console.log outside src/index.ts and tell me if
+any exists.
+Add to AGENTS.md: one module per job. Only index.ts prints.
+```
+
+### Check prompt
+```
+Check the module structure. Don't change any files.
+1. Run npm test and npm run build.
+2. List every exported function in src/subscribers.ts, src/schedule.ts, and
+   src/emailRules.ts, and say in one line what job each module has, without
+   me telling you.
+3. Search the whole src/ folder for console.log outside src/index.ts.
+Give me a short table: Test | Pass or Fail | What you found.
+Then ask me two quick questions, one at a time, about why a file becomes a
+module just by having an import or export, and why only index.ts prints.
+```
+
+## Step 7 — A date that was really text
+
+tsconfig.json already has "strict": true, the TypeScript equivalent of
+"pyright must be clean" — already a rule here. The teaching point is that
+tsc catches a type mistake at compile time, before the program even runs,
+unlike Python where pyright is a separate, optional step.
+
+### Break it — paste exactly
+```
+Add a line in src/index.ts (or a scratch file) that calls the "since days"
+function in src/subscribers.ts with the run date as the string "2026-11-20"
+instead of a Date. Don't fix anything. Run npx tsc and show me exactly what
+it prints.
+```
+
+### Then
+```
+Fix the call, not the function's type. Confirm every exported function in
+src/ has an explicit parameter and return type (no implicit any), and that
+npx tsc reports zero errors.
+Add to AGENTS.md: every function has explicit types, and tsc --strict must
+be clean.
+```
+
+### Check prompt
+```
+Check the types. Don't change any files.
+1. Run npx tsc and npm test.
+2. Search src/ for any function missing a parameter or return type, and any
+   use of `any`.
+Give me a short table: Test | Pass or Fail | What you found.
+Then ask me two quick questions, one at a time, about what a type checker
+catches and what it cannot.
+```
