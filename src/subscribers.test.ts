@@ -48,3 +48,8 @@ test("splits recent subscribers by group", async () => {
   const recentTotal = Object.values(recentByGroup).reduce((sum, n) => sum + n, 0);
   assert.equal(recentTotal, 7);
 });
+
+test("countRecentSubscribers with a non-date run date", async () => {
+  const subscribersText = await readFile("data/subscribers.csv", "utf-8");
+  console.log(await countRecentSubscribers(subscribersText, "not-a-date", "30"));
+});
