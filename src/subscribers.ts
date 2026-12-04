@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { Subscriber } from "./subscriber.js";
 
 const SUBSCRIBERS_PATH = "data/subscribers.csv";
 
@@ -23,23 +24,49 @@ export function parseJoinOnDate(dateStr: string): Date {
   return date;
 }
 
-async function readSubscriberRows(): Promise<string[]> {
+const GROUPS = ["tea-curious", "gift-buyers", "daily-drinkers"];
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function parseSubscriber(row: string[]): Subscriber {
+  const [firstName, lastName, email, group, joinedOnStr, consent] = row;
+
+  if (!EMAIL_PATTERN.test(email)) {
+    throw new Error(`Invalid email: "${email}"`);
+  }
+  if (!GROUPS.includes(group)) {
+    throw new Error(`Invalid group: "${group}"`);
+  }
+  const joinedOn = parseJoinOnDate(joinedOnStr);
+  if (consent.trim() === "") {
+    throw new Error(`Invalid consent: must not be empty`);
+  }
+
+  return new Subscriber(firstName, lastName, email, group, joinedOn, consent);
+}
+
+export function parseSubscribers(text: string): Subscriber[] {
+  const rows = text.trim().split("\n").slice(1);
+  return rows.map((row) => {
+    const [firstName, lastName, email, group, joinedOn, consent] = row.split(",");
+    return new Subscriber(firstName, lastName, email, group, parseJoinOnDate(joinedOn), consent);
+  });
+}
+
+async function readSubscribers(): Promise<Subscriber[]> {
   const raw = await readFile(SUBSCRIBERS_PATH, "utf-8");
-  const lines = raw.trim().split("\n");
-  return lines.slice(1);
+  return parseSubscribers(raw);
 }
 
 export async function countSubscribers(): Promise<number> {
-  const rows = await readSubscriberRows();
-  return rows.length;
+  const subscribers = await readSubscribers();
+  return subscribers.length;
 }
 
 export async function countByGroup(): Promise<Record<string, number>> {
-  const rows = await readSubscriberRows();
+  const subscribers = await readSubscribers();
   const counts: Record<string, number> = {};
-  for (const row of rows) {
-    const group = row.split(",")[3];
-    counts[group] = (counts[group] ?? 0) + 1;
+  for (const subscriber of subscribers) {
+    counts[subscriber.group] = (counts[subscriber.group] ?? 0) + 1;
   }
   return counts;
 }
@@ -53,14 +80,11 @@ export async function countRecentByGroup(
   const cutoff = parseJoinOnDate(runDate);
   cutoff.setUTCDate(cutoff.getUTCDate() - days);
 
-  const rows = text.trim().split("\n").slice(1);
+  const subscribers = parseSubscribers(text);
   const counts: Record<string, number> = {};
-  for (const row of rows) {
-    const fields = row.split(",");
-    const group = fields[3];
-    const joinedOn = parseJoinOnDate(fields[4]);
-    if (joinedOn >= cutoff) {
-      counts[group] = (counts[group] ?? 0) + 1;
+  for (const subscriber of subscribers) {
+    if (subscriber.joinedOn >= cutoff) {
+      counts[subscriber.group] = (counts[subscriber.group] ?? 0) + 1;
     }
   }
   return counts;
@@ -75,13 +99,6 @@ export async function countRecentSubscribers(
   const cutoff = parseJoinOnDate(runDate);
   cutoff.setUTCDate(cutoff.getUTCDate() - days);
 
-  const rows = text.trim().split("\n").slice(1);
-  let count = 0;
-  for (const row of rows) {
-    const joinedOn = parseJoinOnDate(row.split(",")[4]);
-    if (joinedOn >= cutoff) {
-      count++;
-    }
-  }
-  return count;
+  const subscribers = parseSubscribers(text);
+  return subscribers.filter((subscriber) => subscriber.joinedOn >= cutoff).length;
 }

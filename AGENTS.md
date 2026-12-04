@@ -23,6 +23,7 @@ It reads the subscribers, checks an issue, and sends it to a practice mail serve
 - Every function has explicit parameter and return types. `tsc --strict` must
   be clean. If a call site doesn't type-check, fix the call — never loosen or
   change the function's type to make it compile.
+- Pass Subscriber and Issue objects around, never raw rows or raw text.
 
 ## How I learn
 

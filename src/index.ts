@@ -4,9 +4,11 @@ import {
   countByGroup,
   countRecentSubscribers,
   countRecentByGroup,
+  parseSubscriber,
 } from "./subscribers.js";
 import { nextSendDate } from "./schedule.js";
 import { checkIssue } from "./emailRules.js";
+import { Issue } from "./issue.js";
 
 function parseFlag(args: string[], flag: string): string | undefined {
   const index = args.indexOf(flag);
@@ -51,7 +53,7 @@ async function main(): Promise<void> {
   if (command === "check") {
     const filePath = args[1];
     const text = await readFile(filePath, "utf-8");
-    const problems = checkIssue(text);
+    const problems = checkIssue(new Issue(text));
     if (problems.length === 0) {
       console.log("OK");
       return;
@@ -63,7 +65,26 @@ async function main(): Promise<void> {
     return;
   }
 
-  console.log("Usage: mailroom subscribers | mailroom subscribers --since-days N | mailroom next-send | mailroom check <issue file>");
+  if (command === "import") {
+    const filePath = args[1];
+    const text = await readFile(filePath, "utf-8");
+    const rows = text.trim().split("\n").slice(1);
+
+    for (const line of rows) {
+      const row = line.split(",");
+      const [firstName, lastName] = row;
+      try {
+        parseSubscriber(row);
+        console.log(`${firstName} ${lastName}: accepted`);
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        console.log(`${firstName} ${lastName}: rejected (${reason})`);
+      }
+    }
+    return;
+  }
+
+  console.log("Usage: mailroom subscribers | mailroom subscribers --since-days N | mailroom next-send | mailroom check <issue file> | mailroom import <csv file>");
 }
 
 main();

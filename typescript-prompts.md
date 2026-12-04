@@ -230,3 +230,31 @@ Give me a short table: Test | Pass or Fail | What you found.
 Then ask me two quick questions, one at a time, about what a type checker
 catches and what it cannot.
 ```
+
+## Step 8 — A subscriber is a thing
+
+### Prompt used
+```
+Rows and issue text are passed around raw. Make Subscriber a class (not just an
+object literal), and Issue a class with its subject, preview, body, links, and
+personalize(firstName). Use them everywhere. Tests first:
+- issues/issue-01.md has one link, https://kettlebird.example/steep-club
+- personalize("Ayesha") puts Ayesha where {{first_name}} was, and leaves
+  {{unsubscribe_url}} as it is
+Every function keeps explicit parameter and return types, tsc --strict clean.
+Add to AGENTS.md: pass Subscriber and Issue objects around, never raw rows or
+raw text.
+```
+
+### Check prompt
+```
+Check the classes. Don't change any files.
+1. Run npm test and npx tsc.
+2. Search for row.split(",")[...] style access outside the code that reads
+   the CSV (src/subscribers.ts).
+3. In a scratch script, construct one Subscriber and one Issue from the
+   files, log both with console.log, and call personalize("Fatima").
+Give me a short table: Test | Pass or Fail | What you found.
+Then ask me two quick questions, one at a time, about what a class gives us
+that a plain object does not.
+```
